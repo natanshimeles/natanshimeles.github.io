@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nederlands Woordenschat Trainer</title>
+    <style>
+        /* * CSS STYLES
+         * This section controls the look and feel of the game.
+         */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+        :root {
+            --primary-blue: #0055a4;
+            --primary-orange: #ff6f00;
+            --light-gray: #f0f2f5;
+            --dark-gray: #333;
+            --white: #ffffff;
+            --green: #28a745;
+            --red: #dc3545;
+            --gray-blue: #6c757d;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-gray);
+            color: var(--dark-gray);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 550px;
+            transition: all 0.3s ease;
+        }
+
+        h1, h2 {
+            color: var(--primary-blue);
+            margin-top: 0;
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        button {
+            background-color: var(--primary-orange);
+            color: var(--white);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            margin: 0.5rem;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #e66000;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .back-btn, #main-menu-btn {
+            background-color: var(--gray-blue);
+        }
+        .back-btn:hover:not(:disabled), #main-menu-btn:hover:not(:disabled) {
+            background-color: #5a6268;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+            color: #555;
+            font-size: 1.1rem;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: #555;
+        }
+
+        #timer-display {
+            color: var(--primary-orange);
+        }
+
+        #question-area {
+            margin: 2.5rem 0;
+            min-height: 60px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        #pronounce-btn {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 0;
+            margin: 0;
+            color: var(--primary-orange);
+            transition: transform 0.2s;
+        }
+
+        #pronounce-btn:hover {
+            transform: scale(1.1);
+        }
+
+        #question-area p {
+            font-size: 1.2rem;
+            font-weight: normal;
+            margin-bottom: 0.5rem;
+            color: var(--dark-gray);
+        }
+
+        .answer-input {
+            width: 80%;
+            padding: 12px;
+            font-size: 1.1rem;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+        .answer-input:focus {
+            outline: none;
+            border-color: var(--primary-orange);
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            margin: 0.75rem 0;
+            background-color: var(--primary-blue);
+            text-align: left;
+            padding-left: 2rem;
+        }
+        .option-btn:hover {
+            background-color: #004488;
+        }
+
+        .feedback {
+            margin-top: 1.5rem;
+            min-height: 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .correct {
+            color: var(--green);
+        }
+
+        .incorrect {
+            color: var(--red);
+        }
+    </style>
+</head>
+<body>
+    <div id="main-menu" class="container">
+        <h1>Nederlands Woordenschat Trainer</h1>
+        <p>Kies een spelletje om je Nederlands te oefenen. Veel succes!</p>
+        <button onclick="startGame('flashcards')">Flashcards</button>
+        <button onclick="startGame('fill-in-the-blanks')">Fill in the Blanks</button>
+        <button onclick="startGame('lightning-round')">Lightning Round</button>
+    </div>
+
+    <div id="game-container" class="container" style="display: none;">
+        <div class="header">
+            <div id="score">Score: 0</div>
+            <div id="question-counter">1 / 5</div>
+        </div>
+        <div class="game-info">
+            <div id="round-display">Round: 1 / 10</div>
+            <div id="timer-display"></div>
+        </div>
+        
+        <h2 id="game-title">Game Title</h2>
+        <div id="question-area">
+            <span id="question-text"></span>
+            <button id="pronounce-btn" title="Listen" style="display: none;">🔊</button>
+        </div>
+        
+        <div id="answer-area"></div>
+        <div id="feedback" class="feedback"></div>
+
+        <div class="navigation">
+            <button class="back-btn">Back to Menu</button>
+            <button id="check-btn">Check</button>
+            <button id="next-btn" style="display: none;">Next Question</button>
+            <button id="next-round-btn" style="display: none;">Next Round</button>
+            <button id="main-menu-btn" style="display: none;">Main Menu</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATA ---
+            const vocabulary = [
+              { "dutch": "welkom", "english": "welcome" }, { "dutch": "goedemorgen", "english": "good morning" },
+              { "dutch": "de cursus", "english": "the course" }, { "dutch": "Nederlands", "english": "Dutch" },
+              { "dutch": "jullie", "english": "you (plural)" }, { "dutch": "de docent", "english": "the teacher" },
+              { "dutch": "hebben", "english": "to have" }, { "dutch": "beginnen", "english": "to begin / to start" },
+              { "dutch": "de naam", "english": "the name" }, { "dutch": "de voornaam", "english": "the first name" },
+              { "dutch": "de achternaam", "english": "the surname" }, { "dutch": "uit", "english": "from" },
+              { "dutch": "het land", "english": "the country" }, { "dutch": "komen", "english": "to come" },
+              { "dutch": "de buurman", "english": "the neighbour" }, { "dutch": "wonen", "english": "to live" },
+              { "dutch": "nu", "english": "now" }, { "dutch": "het adres", "english": "the address" },
+              { "dutch": "het antwoord", "english": "the answer" }, { "dutch": "de postcode", "english": "the postal code" },
+              { "dutch": "mevrouw", "english": "Ms / Mrs" }, { "dutch": "ook", "english": "also" },
+              { "dutch": "het boek", "english": "the book" }, { "dutch": "lezen", "english": "to read" },
+              { "dutch": "luisteren", "english": "to listen" }, { "dutch": "de pauze", "english": "the break" },
+              { "dutch": "straks", "english": "soon / later" }, { "dutch": "goedemiddag", "english": "good afternoon" },
+              { "dutch": "goedenavond", "english": "good evening" }, { "dutch": "afscheid nemen", "english": "saying goodbye" },
+              { "dutch": "tot ziens", "english": "goodbye" }, { "dutch": "ik ben jarig", "english": "it's my birthday" },
+              { "dutch": "december", "english": "December" }, { "dutch": "de winter", "english": "the winter" },
+              { "dutch": "krijgen", "english": "to get / receive" }, { "dutch": "het bezoek", "english": "the visit / visitors" },
+              { "dutch": "de broer", "english": "the brother" }, { "dutch": "jonger", "english": "younger" },
+              { "dutch": "langer", "english": "taller / longer" }, { "dutch": "de zus", "english": "the sister" },
+              { "dutch": "de foto", "english": "the photo" }, { "dutch": "het haar", "english": "the hair" },
+              { "dutch": "donker", "english": "dark" }, { "dutch": "de ouders", "english": "the parents" },
+              { "dutch": "op vakantie", "english": "on holiday" }, { "dutch": "de vader", "english": "the father" },
+              { "dutch": "het werk", "english": "the work" }, { "dutch": "het seizoen", "english": "the season" },
+              { "dutch": "wanneer", "english": "when" }, { "dutch": "de zomer", "english": "the summer" },
+              { "dutch": "weten", "english": "to know" }, { "dutch": "vertellen", "english": "to tell" },
+              { "dutch": "over", "english": "about" }, { "dutch": "de familie", "english": "the family" },
+              { "dutch": "willen", "english": "to want" }, { "dutch": "laat", "english": "late" },
+              { "dutch": "moeten", "english": "should / have to" }, { "dutch": "de kantine", "english": "the canteen" },
+              { "dutch": "lekker", "english": "nice / delicious" }, { "dutch": "de koffie", "english": "the coffee" },
+              { "dutch": "eigenlijk", "english": "actually / really" }, { "dutch": "vandaag", "english": "today" },
+              { "dutch": "donderdag", "english": "Thursday" }, { "dutch": "morgen", "english": "tomorrow" },
+              { "dutch": "het gezin", "english": "the family (nuclear)" }, { "dutch": "de moeder", "english": "the mother" },
+              { "dutch": "de man", "english": "the husband" }, { "dutch": "de vrouw", "english": "the wife" },
+              { "dutch": "het kind", "english": "the child" }, { "dutch": "de zoon", "english": "the son" },
+              { "dutch": "de dochter", "english": "the daughter" }, { "dutch": "de schoonzus", "english": "the sister-in-law" },
+              { "dutch": "de zwager", "english": "the brother-in-law" }, { "dutch": "de opa", "english": "the grandfather" },
+              { "dutch": "de oma", "english": "the grandmother" }, { "dutch": "de oom", "english": "the uncle" },
+              { "dutch": "de tante", "english": "the aunt" }, { "dutch": "de neef", "english": "the nephew / cousin (m)" },
+              { "dutch": "de nicht", "english": "the niece / cousin (f)" }
+            ];
+            
+            const fillInTheBlanks = [
+                { "sentence": "Dit is Mustafa, mijn buurman. ___ woont in de Emmastraat.", "answer": "Hij" },
+                { "sentence": "Waar kom je ____? Ik kom uit China.", "answer": "vandaan" },
+                { "sentence": "Ze heeft kort, blond ____.", "answer": "haar" },
+                { "sentence": "Welk ____ is het daar nu? Is het de zomer?", "answer": "seizoen" },
+                { "sentence": "Mijn naam is Shirley en ____ kom uit Australië.", "answer": "ik" },
+                { "sentence": "Zijn je ouders op ____ in Indonesië?", "answer": "vakantie" },
+                { "sentence": "Ik weet het ____. Vertel eens over jouw familie.", "answer": "niet" },
+                { "sentence": "Het is 11.00 uur. We ____ naar de les.", "answer": "moeten" }
+            ];
+
+            // --- UI ELEMENTS ---
+            const mainMenu = document.getElementById('main-menu');
+            const gameContainer = document.getElementById('game-container');
+            const gameTitle = document.getElementById('game-title');
+            const scoreDisplay = document.getElementById('score');
+            const questionCounterDisplay = document.getElementById('question-counter');
+            const roundDisplay = document.getElementById('round-display');
+            const timerDisplay = document.getElementById('timer-display');
+            const questionText = document.getElementById('question-text');
+            const pronounceBtn = document.getElementById('pronounce-btn');
+            const answerArea = document.getElementById('answer-area');
+            const feedback = document.getElementById('feedback');
+            const checkBtn = document.getElementById('check-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const nextRoundBtn = document.getElementById('next-round-btn');
+            const mainMenuBtn = document.getElementById('main-menu-btn');
+            const backBtn = document.querySelector('.back-btn');
+
+            // --- GAME STATE ---
+            let currentWords = [];
+            let currentQuestion = {};
+            let totalScore = 0;
+            let questionCounter = 0;
+            let currentRound = 0;
+            const QUESTIONS_PER_ROUND = 5;
+            const TOTAL_ROUNDS = 10;
+            let currentGameMode = '';
+            let timerId;
+            let timeLeft;
+
+            // --- UTILITY FUNCTIONS ---
+            const shuffleArray = (array) => {
+                let newArray = [...array];
+                for (let i = newArray.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+                }
+                return newArray;
+            };
+
+            const speak = (text) => {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'nl-NL';
+                    utterance.rate = 0.9;
+                    window.speechSynthesis.speak(utterance);
+                }
+            };
+
+            const showMainMenu = () => {
+                gameContainer.style.display = 'none';
+                mainMenu.style.display = 'block';
+                stopTimer();
+            };
+
+            // --- TIMER ---
+            const startTimer = () => {
+                const timeSettings = [15, 14, 13, 12, 11, 10, 9, 8, 7, 6]; // Time per round
+                timeLeft = timeSettings[currentRound - 1] || 6;
+                timerDisplay.textContent = `Time: ${timeLeft}s`;
+                timerDisplay.style.display = 'block';
+
+                timerId = setInterval(() => {
+                    timeLeft--;
+                    timerDisplay.textContent = `Time: ${timeLeft}s`;
+                    if (timeLeft <= 0) {
+                        stopTimer();
+                        handleIncorrectAnswer();
+                        document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+                        nextBtn.style.display = 'inline-block';
+                    }
+                }, 1000);
+            };
+
+            const stopTimer = () => {
+                clearInterval(timerId);
+                timerDisplay.style.display = 'none';
+            };
+
+            // --- GAME LOGIC ---
+            window.startGame = (gameMode) => {
+                currentGameMode = gameMode;
+                totalScore = 0;
+                currentRound = 0;
+                startNextRound();
+            };
+
+            const startNextRound = () => {
+                currentRound++;
+                questionCounter = 0;
+                
+                mainMenu.style.display = 'none';
+                gameContainer.style.display = 'block';
+                nextRoundBtn.style.display = 'none';
+
+                if (currentGameMode === 'fill-in-the-blanks') {
+                    currentWords = shuffleArray(fillInTheBlanks);
+                } else {
+                    currentWords = shuffleArray(vocabulary);
+                }
+                
+                nextQuestion();
+            };
+
+            const nextQuestion = () => {
+                if (questionCounter >= QUESTIONS_PER_ROUND) {
+                    endRound();
+                    return;
+                }
+                questionCounter++;
+                
+                feedback.textContent = '';
+                feedback.className = 'feedback';
+                checkBtn.style.display = 'inline-block';
+                nextBtn.style.display = 'none';
+                mainMenuBtn.style.display = 'none';
+                answerArea.innerHTML = '';
+
+                scoreDisplay.textContent = `Score: ${totalScore}`;
+                roundDisplay.textContent = `Round: ${currentRound} / ${TOTAL_ROUNDS}`;
+                questionCounterDisplay.textContent = `${questionCounter} / ${QUESTIONS_PER_ROUND}`;
+
+                switch (currentGameMode) {
+                    case 'flashcards':
+                        displayFlashcardQuestion();
+                        break;
+                    case 'fill-in-the-blanks':
+                        displayFillTheBlankQuestion();
+                        break;
+                    case 'lightning-round':
+                        displayLightningRoundQuestion();
+                        break;
+                }
+            };
+
+            const displayFlashcardQuestion = () => {
+                gameTitle.textContent = 'Flashcards';
+                currentQuestion = currentWords.pop();
+                const showDutch = Math.random() < 0.5;
+                if (showDutch) {
+                    questionText.textContent = currentQuestion.dutch;
+                    currentQuestion.correctAnswer = currentQuestion.english;
+                    pronounceBtn.style.display = 'inline-block';
+                    pronounceBtn.onclick = () => speak(currentQuestion.dutch);
+                } else {
+                    questionText.textContent = currentQuestion.english;
+                    currentQuestion.correctAnswer = currentQuestion.dutch;
+                    pronounceBtn.style.display = 'none';
+                }
+                answerArea.innerHTML = '<input type="text" id="answer-input" class="answer-input" placeholder="Type your answer...">';
+                document.getElementById('answer-input').focus();
+            };
+
+            const displayFillTheBlankQuestion = () => {
+                gameTitle.textContent = 'Fill in the Blanks';
+                currentQuestion = currentWords.pop();
+                currentQuestion.correctAnswer = currentQuestion.answer;
+                questionText.innerHTML = `<p>${currentQuestion.sentence.replace('___', '_____')}</p>`;
+                pronounceBtn.style.display = 'inline-block';
+                pronounceBtn.onclick = () => speak(currentQuestion.sentence.replace('___', ''));
+                answerArea.innerHTML = '<input type="text" id="answer-input" class="answer-input" placeholder="Type the missing word...">';
+                document.getElementById('answer-input').focus();
+            };
+
+            const displayLightningRoundQuestion = () => {
+                gameTitle.textContent = 'Lightning Round';
+                checkBtn.style.display = 'none';
+                const correctWord = currentWords.pop();
+                currentQuestion = { correctAnswer: correctWord.english };
+                questionText.textContent = correctWord.dutch;
+                pronounceBtn.style.display = 'inline-block';
+                pronounceBtn.onclick = () => speak(correctWord.dutch);
+
+                let options = [correctWord];
+                let tempVocab = shuffleArray(vocabulary);
+                for(let word of tempVocab) {
+                    if (options.length < 4 && word.english !== correctWord.english) {
+                        options.push(word);
+                    }
+                }
+                options = shuffleArray(options);
+                options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option.english;
+                    button.classList.add('option-btn');
+                    button.onclick = () => checkLightningAnswer(option.english);
+                    answerArea.appendChild(button);
+                });
+                startTimer();
+            };
+
+            const handleCorrectAnswer = () => {
+                totalScore++;
+                feedback.textContent = 'Correct!';
+                feedback.className = 'feedback correct';
+            };
+
+            const handleIncorrectAnswer = () => {
+                feedback.textContent = `Sorry, the correct answer was: ${currentQuestion.correctAnswer}`;
+                feedback.className = 'feedback incorrect';
+            };
+
+            const checkAnswer = () => {
+                const userAnswer = document.getElementById('answer-input').value.trim().toLowerCase();
+                const correctAnswer = currentQuestion.correctAnswer.toLowerCase();
+                const correctOptions = correctAnswer.split('/').map(item => item.trim());
+
+                if (correctOptions.includes(userAnswer)) {
+                    handleCorrectAnswer();
+                } else {
+                    handleIncorrectAnswer();
+                }
+                scoreDisplay.textContent = `Score: ${totalScore}`;
+                checkBtn.style.display = 'none';
+                nextBtn.style.display = 'inline-block';
+            };
+
+            const checkLightningAnswer = (selectedAnswer) => {
+                stopTimer();
+                document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+                if (selectedAnswer === currentQuestion.correctAnswer) {
+                    handleCorrectAnswer();
+                } else {
+                    handleIncorrectAnswer();
+                }
+                scoreDisplay.textContent = `Score: ${totalScore}`;
+                nextBtn.style.display = 'inline-block';
+            };
+
+            const endRound = () => {
+                stopTimer();
+                gameTitle.textContent = `Round ${currentRound} Complete!`;
+                questionText.textContent = `Your score is ${totalScore}.`;
+                pronounceBtn.style.display = 'none';
+                answerArea.innerHTML = '';
+                feedback.textContent = '';
+                checkBtn.style.display = 'none';
+                nextBtn.style.display = 'none';
+
+                if (currentRound < TOTAL_ROUNDS) {
+                    nextRoundBtn.style.display = 'inline-block';
+                } else {
+                    gameTitle.textContent = 'Game Over!';
+                    questionText.textContent = `Your final score is ${totalScore} out of ${TOTAL_ROUNDS * QUESTIONS_PER_ROUND}.`;
+                    mainMenuBtn.style.display = 'inline-block';
+                }
+            };
+
+            // --- EVENT LISTENERS ---
+            checkBtn.addEventListener('click', checkAnswer);
+            nextBtn.addEventListener('click', nextQuestion);
+            nextRoundBtn.addEventListener('click', startNextRound);
+            mainMenuBtn.addEventListener('click', showMainMenu);
+            backBtn.addEventListener('click', showMainMenu);
+            
+            answerArea.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter' && checkBtn.style.display !== 'none') {
+                    checkBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
